@@ -35,7 +35,7 @@ button{font:inherit;border:1px solid var(--line);background:var(--surface);borde
 </style>
 </head>
 <body>
-<header><h1>Conferir arquivos recebidos</h1><small>mesmos leitores do Gestor 2026.12.04-7 (teste)</small><span style="flex:1"></span><button id="limpar" style="color:var(--ink)">Limpar</button></header>
+<header><h1>Conferir arquivos recebidos</h1><small>mesmos leitores do Gestor 2026.12.04-8 (teste)</small><span style="flex:1"></span><button id="limpar" style="color:var(--ink)">Limpar</button></header>
 <main>
   <div id="drop"><b>Arraste aqui os arquivos que o cliente mandou</b><br>ou clique para escolher (PDF, CSV, XLSX). Nada é gravado nem enviado.</div>
   <input type="file" id="arq" multiple hidden accept=".pdf,.csv,.xlsx,.xls,.xlsm,.ods,.ofx,.txt">
@@ -227,7 +227,7 @@ function confLerPdf(pages) {
   const conf = confExtrair(pages.flatMap((pg) => pg.lines.map((ln) => [ln.text, ln.out])));
   const rvl = confRevolut(pages); if (rvl) { conf.lanc = rvl; if (rvl.prova) conf.prova = rvl.prova; }
   const prs = pages.flatMap((pg) => pg.lines.map((ln) => [ln.text, ln.out]));
-  const nub = confNubank(prs) || confBradescoConta(prs) || confBradescoCelular(prs) || confC6Conta(prs) || confXPConta(prs) || confSicoob(prs) || confPagBank(prs) || confUnicred(prs) || confSantanderEmpresas(prs) || confExtratoPeriodoApp(prs) || (conf.total === null ? confDetalheMov(prs) : null); if (nub) { conf.lanc = nub.lanc; conf.prova = nub.prova; if (nub.periodo) conf.periodo = nub.periodo; }
+  const nub = confNubank(prs) || confBradescoConta(prs) || confBradescoCelular(prs) || confC6Conta(prs) || confXPConta(prs) || confSicoob(prs) || confPagBank(prs) || confUnicred(prs) || confSantanderEmpresas(prs) || confExtratoPeriodoApp(prs) || (conf.total === null ? confDetalheMov(prs) : null); if (nub) { conf.lanc = nub.lanc; conf.prova = nub.prova; if (nub.periodo) conf.periodo = nub.periodo; if (nub.pj) conf.pj = true; }
   const rvb = confRevolutBR(pages); if (rvb) { conf.lanc = rvb.lanc; conf.prova = rvb.prova; }
   const xpf = confXPFatura(prs); if (xpf) { conf.tipo = 'cartao'; conf.total = xpf.total; conf.lanc = xpf.lanc; conf.prova = xpf.prova; conf.venc = xpf.venc; }
   const nuf = confNubankFatura(prs); if (nuf) { conf.tipo = 'cartao'; conf.total = nuf.total; conf.lanc = nuf.lanc; conf.prova = nuf.prova; conf.venc = nuf.venc; }
@@ -479,7 +479,8 @@ function confSantanderEmpresas(pares) {
   for (const l of cr) { run = r2(run + l.v); if (Math.abs(run - l.sd) >= 0.01 && !ruim) ruim = l; run = l.sd; }
   const fim = cr[cr.length - 1].sd, soma = r2(cr.reduce((a, l) => a + l.v, 0));
   const lanc = cr.map((l) => ({ d: l.d, v: l.v, desc: l.desc }));
-  return { lanc, prova: { ini: ini0, fim, soma, dif: ruim ? r2(ruim.sd - ruim.v) : r2(fim - ini0 - soma), ok: !ruim && Math.abs(fim - ini0 - soma) < 0.01 } };
+  /* pj: extrato do app Santander Empresas é sempre de conta PJ (casa com a conta da empresa no pedido). */
+  return { lanc, pj: true, prova: { ini: ini0, fim, soma, dif: ruim ? r2(ruim.sd - ruim.v) : r2(fim - ini0 - soma), ok: !ruim && Math.abs(fim - ini0 - soma) < 0.01 } };
 }
 function confC6Fatura(pares) {
   const T = pares.map((p) => String(p[0] || '').replace(/^P[áa]g\. \d+ · /, '').trim());
