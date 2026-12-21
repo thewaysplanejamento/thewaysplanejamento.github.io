@@ -1,0 +1,27 @@
+name: Cotações do Banco Central
+on:
+  schedule: # dias úteis, 14h17 e 18h17 de Brasília (o fechamento sai por volta das 13h)
+    - cron: '17 17 * * 1-5'
+    - cron: '17 21 * * 1-5'
+  workflow_dispatch:
+  push: # TESTE: sai antes do merge
+    branches: [claude/project-thread-iurix6]
+permissions:
+  contents: write
+concurrency: cotacoes
+jobs:
+  cotacoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/cotacoes.js
+      - name: Gravar se mudou
+        run: |
+          git add cotacoes.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Cotações do Banco Central"
+          git pull --rebase
+          git push
