@@ -4,10 +4,9 @@ on:
     - cron: '17 17 * * 1-5'
     - cron: '17 21 * * 1-5'
   workflow_dispatch:
-  push: # TESTE: sai antes do merge
-    branches: [claude/project-thread-iurix6]
 permissions:
   contents: write
+  pages: write
 concurrency: cotacoes
 jobs:
   cotacoes:
@@ -25,3 +24,7 @@ jobs:
           git commit -m "Cotações do Banco Central"
           git pull --rebase
           git push
+          # commit feito pelo robô não republica o site sozinho: pede a publicação
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
